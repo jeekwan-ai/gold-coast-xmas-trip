@@ -80,6 +80,36 @@
       .hero .dates { font-size: clamp(17px, 4.5vw, 21px); margin-top: 6px; font-weight: 600; }
       .hero .sub { margin-top: 4px; color: rgba(255,255,255,0.88); font-size: 16px; }
 
+      /* ---------- Countdown ---------- */
+      .countdown {
+        background: var(--accent); color: var(--accent-ink);
+        border-radius: 14px; box-shadow: var(--shadow);
+        padding: 20px 18px 18px; margin: 18px 0 0; text-align: center;
+      }
+      .countdown h2 { font-size: 24px; color: var(--accent-ink); }
+      .countdown .cd-sub { margin: 5px 0 0; font-size: 15.5px; opacity: 0.92; }
+      .count-grid {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+        margin-top: 16px;
+      }
+      .count-cell {
+        background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 12px; padding: 12px 4px 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .count-cell { background: rgba(0, 0, 0, 0.22); border-color: rgba(255, 255, 255, 0.18); }
+      }
+      .count-num {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-size: clamp(30px, 9vw, 44px); font-weight: 700; line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .count-lab {
+        font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+        margin-top: 6px; opacity: 0.88;
+      }
+      .countdown .cd-msg { margin: 14px 0 0; font-weight: 700; font-size: 16.5px; min-height: 1.4em; }
+
       /* ---------- Summary strip ---------- */
       .summary {
         display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
@@ -221,6 +251,19 @@
     </header>
 
     <div class="wrap">
+      <!-- ============ COUNTDOWN ============ -->
+      <div class="countdown" aria-label="Countdown to the trip">
+        <h2>Counting down to the Gold Coast</h2>
+        <p class="cd-sub">Until Christmas Day — Friday 25 December 2026, when we fly out together.</p>
+        <div class="count-grid" role="timer" aria-label="Time remaining until Friday 25 December 2026">
+          <div class="count-cell"><div class="count-num" id="cd-days">–</div><div class="count-lab">Days</div></div>
+          <div class="count-cell"><div class="count-num" id="cd-hours">–</div><div class="count-lab">Hours</div></div>
+          <div class="count-cell"><div class="count-num" id="cd-mins">–</div><div class="count-lab">Minutes</div></div>
+          <div class="count-cell"><div class="count-num" id="cd-secs">–</div><div class="count-lab">Seconds</div></div>
+        </div>
+        <p class="cd-msg" id="cd-msg"></p>
+      </div>
+
       <div class="summary" aria-label="Trip summary">
         <div class="stat"><div class="k">Group</div><div class="v">7 adults</div><div class="n">2 ladies, 5 gentlemen</div></div>
         <div class="stat"><div class="k">Stay</div><div class="v">3 nights</div><div class="n">Surfers Paradise apartment</div></div>
@@ -431,6 +474,64 @@
         </a>
       </div>
     </nav>
+
+    <script>
+      (function () {
+        // Trip starts Christmas Day, 25 Dec 2026, Queensland time (AEST, UTC+10).
+        var target = new Date('2026-12-25T00:00:00+10:00').getTime();
+        // Trip ends at the end of Monday 28 Dec 2026, Queensland time.
+        var tripEnd = new Date('2026-12-29T00:00:00+10:00').getTime();
+        var elDays = document.getElementById('cd-days');
+        var elHours = document.getElementById('cd-hours');
+        var elMins = document.getElementById('cd-mins');
+        var elSecs = document.getElementById('cd-secs');
+        var elMsg = document.getElementById('cd-msg');
+        if (!elDays || !elHours || !elMins || !elSecs || !elMsg) return;
+
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+        function tick() {
+          var now = Date.now();
+          var diff = target - now;
+          if (diff > 0) {
+            var totalSecs = Math.floor(diff / 1000);
+            var days = Math.floor(totalSecs / 86400);
+            var hours = Math.floor((totalSecs % 86400) / 3600);
+            var mins = Math.floor((totalSecs % 3600) / 60);
+            var secs = totalSecs % 60;
+            elDays.textContent = days;
+            elHours.textContent = pad(hours);
+            elMins.textContent = pad(mins);
+            elSecs.textContent = pad(secs);
+            if (days === 1) {
+              elMsg.textContent = 'Just 1 sleep to go — see you at the airport!';
+            } else if (days === 0) {
+              elMsg.textContent = 'Today\u2019s the day — Christmas morning, we fly!';
+            } else if (days <= 7) {
+              elMsg.textContent = 'Less than a week to go — time to pack!';
+            } else if (days <= 30) {
+              elMsg.textContent = 'Under a month to go — not long now!';
+            } else {
+              elMsg.textContent = 'The countdown is on — Christmas can\u2019t come soon enough.';
+            }
+          } else if (now < tripEnd) {
+            elDays.textContent = '0';
+            elHours.textContent = '00';
+            elMins.textContent = '00';
+            elSecs.textContent = '00';
+            elMsg.textContent = 'We\u2019re here — Merry Christmas from the Gold Coast!';
+          } else {
+            elDays.textContent = '0';
+            elHours.textContent = '00';
+            elMins.textContent = '00';
+            elSecs.textContent = '00';
+            elMsg.textContent = 'Trip done — thanks for the memories, everyone.';
+          }
+        }
+        tick();
+        setInterval(tick, 1000);
+      })();
+    </script>
 
     <script>
       (function () {
